@@ -1,0 +1,22 @@
+# UNVERIFIED on the authoring machine (docker not installed) - see README.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://demo:demo@postgres:5432/rider
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: rider
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d rider"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
